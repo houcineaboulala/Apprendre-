@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PARLE ! هضر بالفرنسية</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:#0b1530;color:#fff;padding-bottom:85px}
+header{padding:22px;background:linear-gradient(135deg,#123a9e,#e63946)}h1{margin:0;font-size:42px}.sub{opacity:.9}
+.wrap{max-width:760px;margin:auto;padding:16px}.card{background:#16224d;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 8px 25px #0005}
+button{background:#ffd60a;color:#111;border:0;border-radius:16px;padding:15px 18px;font-weight:900;font-size:17px;cursor:pointer;margin:6px 4px}
+button.blue{background:#3a86ff;color:#fff}button.ghost{background:#ffffff22;color:#fff}button:active{transform:scale(.97)}
+.big{font-size:28px;line-height:1.35;font-weight:900}.darija{color:#ffe66d;font-size:18px}.muted{opacity:.75}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mode{background:#1d2d66;border-radius:20px;padding:18px;cursor:pointer;font-size:20px;font-weight:800}
+nav{position:fixed;bottom:0;left:0;right:0;background:#081026;display:flex;justify-content:space-around;padding:10px;z-index:9}
+nav button{background:none;color:#fff;font-size:14px;padding:8px} .page{display:none}.page.on{display:block}
+input,textarea,select{width:100%;padding:15px;border-radius:14px;border:0;font-size:17px;margin:8px 0}
+.chat{background:#fff;color:#111;border-radius:18px;padding:14px;margin:10px 0}.me{background:#d9f99d;margin-left:40px}
+.bar{height:12px;background:#ffffff2a;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#ffd60a;width:0}
+.phrase{display:flex;justify-content:space-between;align-items:center;background:#1d2d66;padding:13px;border-radius:16px;margin:9px 0}
+small{display:block;opacity:.8}
+</style></head><body>
+<header><div class="wrap"><h1>🇫🇷 PARLE !</h1><div class="sub">ماشي قواعد... هضر من أول نهار</div><p>⭐ XP: <b id="xp">0</b> &nbsp; 🔥 Niveau: <b id="lvl">1</b></p></div></header>
+<div class="wrap">
+
+<section id="home" class="page on">
+<div class="card"><div class="muted">Phrase du jour</div><div class="big" id="daily"></div><div class="darija" id="dailyD"></div>
+<button onclick="speak(dailyText)">🔊 سمع</button><button class="blue" onclick="show('missions')">▶ بدا Mission</button></div>
+<div class="grid">
+<div class="mode" onclick="show('missions')">🎯<br>Missions<br><small>بoulangerie, café, stage...</small></div>
+<div class="mode" onclick="show('shadow')">🗣️<br>Shadowing<br><small>جملة كتكبر شوية بشوية</small></div>
+<div class="mode" onclick="show('reel')">😎<br>Français Réel<br><small>ماشي ديال المدرسة</small></div>
+<div class="mode" onclick="show('phrases')">📚<br>Phrases<br><small>قلب وسمع وحفظ</small></div>
+</div>
+<div class="card"><h2>⏱️ Plan 15 دقيقة</h2><p>5 دقايق Mission + 5 Shadowing + 5 تحكي نهارك بصوت عالي. صافي.</p>
+<button onclick="show('journal')">🎙️ حكي نهارك</button><button class="ghost" onclick="if(confirm('Reset?')){localStorage.clear();location.reload()}">Reset</button></div>
+</section>
+
+<section id="missions" class="page"><h2>🎯 Missions Réelles</h2><div id="missionList"></div><div id="missionBox"></div></section>
+
+<section id="shadow" class="page"><h2>🗣️ Shadowing</h2><div class="card">
+<select id="chainSel" onchange="loadChain()"></select><div class="bar"><i id="sbar"></i></div>
+<p class="big" id="sText"></p><p class="darija" id="sDarija"></p><p id="sFeed"></p>
+<button onclick="speak(chains[ci].steps[si][0])">🔊 سمع</button>
+<button onclick="speak(chains[ci].steps[si][0],.65)">🐢 بشوية</button>
+<button class="blue" onclick="listen(chains[ci].steps[si][0],'sFeed',nextShadow)">🎙️ عاود بصوتك</button>
+<button class="ghost" onclick="nextShadow()">قلتها ✅</button></div></section>
+
+<section id="reel" class="page"><h2>😎 Français Réel vs École</h2><div id="reelList"></div></section>
+
+<section id="phrases" class="page"><h2>📚 Phrases</h2><input id="q" placeholder="Rechercher... قلب هنا" oninput="renderPhrases()"><div id="phraseList"></div></section>
+
+<section id="journal" class="page"><h2>🎙️ Raconte ta journée</h2><div class="card">
+<p class="big">Je me lève... Ensuite... Après... Enfin...</p><p class="darija">حكي نهارك، ما تخافش من الغلط</p>
+<h1 id="timer">60</h1><button onclick="startTimer()">▶ بدا 60 ثانية</button>
+<button class="blue" onclick="listen('','jFeed',null,true)">🎙️ هضر</button>
+<textarea id="journalText" rows="5" placeholder="... ولا كتب هنا"></textarea><p id="jFeed"></p>
+<button onclick="saveJournal()">💾 حفظ +20 XP</button><div id="saved"></div></div></section>
+</div>
+
+<nav>
+<button onclick="show('home')">🏠<br>Accueil</button><button onclick="show('missions')">🎯<br>Missions</button>
+<button onclick="show('shadow')">🗣️<br>Shadow</button><button onclick="show('reel')">😎<br>Réel</button>
+<button onclick="show('phrases')">📚<br>Phrases</button>
+</nav>
+
+<script>
+let xp=+localStorage.xp||0;
+function addXP(n){xp+=n;localStorage.xp=xp;renderXP()}
+function renderXP(){document.getElementById('xp').textContent=xp;document.getElementById('lvl').textContent=1+Math.floor(xp/100)}
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on');scrollTo(0,0)}
+function speak(t,rate=0.9){let u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=rate;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,'').trim()}
+function listen(target,feedId,done,journal=false){
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition, f=document.getElementById(feedId);
+ if(!R){f.textContent='⚠️ Micro ما خدامش فهاد navigateur. جرّب Chrome، ولا ضغط قلتها.';return}
+ let r=new R();r.lang='fr-FR';f.textContent='🎙️ كنسمعك... هضر دابا';
+ r.onresult=e=>{let said=e.results[0][0].transcript;f.innerHTML='قلتي: <b>'+said+'</b>';
+  if(journal){document.getElementById('journalText').value+=said+' ';return}
+  let a=norm(target).split(' '),b=norm(said).split(' '),ok=a.filter(w=>b.includes(w)).length,score=Math.round(ok/a.length*100);
+  f.innerHTML+='<br>'+(score>=60?'✅ زوينة! Score '+score+'%':'💪 قريبة! Score '+score+'% عاود سمع وحاول');
+  if(score>=60){addXP(10);if(done)setTimeout(done,900)}};
+ r.onerror=()=>f.textContent='⚠️ ما سمعتكش، عاود قرّب من micro';r.start();
+}
+
+/* DAILY */
+const daily=[["Je vais y arriver, petit à petit.","غادي نوصل، شوية بشوية"],["Aujourd'hui, je parle sans peur.","اليوم غادي نهضر بلا خوف"],["Je ne suis pas parfait, mais je progresse.","ماشي كامل، ولكن كنتقدم"],["Chaque jour, je deviens meilleur.","كل نهار كنولي حسن"]];
+let d=daily[new Date().getDate()%daily.length],dailyText=d[0];
+document.getElementById('daily').textContent=d[0];document.getElementById('dailyD').textContent=d[1];
+
+/* MISSIONS */
+const missions=[
+{id:'boulangerie',icon:'🥐',title:'Boulangerie',steps:[
+["Bonjour ! Vous désirez ?","شنو بغيتي؟",["Bonjour, je voudrais un pain, s'il vous plaît.","Je suis un pain.","Merci beaucoup."]],
+["Un pain ou une baguette ?","خبزة ولا باغيط؟",["Une baguette, s'il vous plaît.","Je vais bien.","À demain."]],
+["Voilà. Ça fait deux dirhams.","هاك، جوج دراهم",["Voilà, merci beaucoup.","Je m'appelle pain.","Non, je dors."]],
+["Merci, bonne journée !","نهارك سعيد",["Merci, bonne journée à vous aussi !","Je suis fatigué.","Où sont les toilettes ?"]]]},
+{id:'cafe',icon:'☕',title:'Au Café',steps:[
+["Bonjour, vous prenez quoi ?","شنو غادي تاخد؟",["Un café, s'il vous plaît.","Je prends le bus.","C'est mon frère."]],
+["Avec ou sans sucre ?","بالسكر ولا بلا؟",["Sans sucre, merci.","Avec demain.","Je suis sucre."]],
+["Vous voulez autre chose ?","بغيتي شي حاجة أخرى؟",["Non merci, l'addition s'il vous plaît.","Oui, je dors.","Je vais à la maison hier."]]]},
+{id:'stage',icon:'💼',title:'Entretien Stage',steps:[
+["Bonjour, présentez-vous.","قدم راسك",["Bonjour, je m'appelle Houcine et je suis étudiant.","Je suis un café.","Merci, au revoir."]],
+["Pourquoi vous voulez ce stage ?","علاش بغيتي هاد stage؟",["Je veux apprendre et travailler avec votre équipe.","Parce que je dors.","Je ne sais pas manger."]],
+["Quelles sont vos qualités ?","شنو المميزات ديالك؟",["Je suis sérieux, motivé et j'apprends vite.","Je suis une table.","Je parle pain."]],
+["Vous avez des questions ?","عندك أسئلة؟",["Oui, quand est-ce que je peux commencer ?","Non, je suis fermé.","Où est le pain ?"]]]},
+{id:'pharmacie',icon:'💊',title:'Pharmacie',steps:[
+["Bonjour, je peux vous aider ?","نعاونك؟",["Oui, j'ai mal à la tête.","Je vais au marché.","C'est combien le café ?"]],
+["Depuis quand ?","من إمتى؟",["Depuis hier soir.","Depuis demain.","Je suis hier."]],
+["Prenez ce médicament deux fois par jour.","خود الدوا جوج مرات فالنهار",["D'accord, merci beaucoup.","Je prends le train.","Non, je suis médicament."]]]},
+{id:'rue',icon:'🧭',title:'Demander le chemin',steps:[
+["Oui, bonjour ?","آه، السلام؟",["Pardon, où est la gare, s'il vous plaît ?","Je suis la gare.","Merci, je dors."]],
+["Allez tout droit, puis à gauche.","سير نيشان، من بعد ليسر",["Tout droit, puis à gauche. Merci !","Je mange à gauche.","C'est mon café."]],
+["C'est à cinq minutes.","خمسة دقايق",["Parfait, merci beaucoup !","Je suis cinq minutes.","Au revoir hier."]]]},
+{id:'tel',icon:'📞',title:'Au Téléphone',steps:[
+["Allô, bonjour !","آلو السلام",["Bonjour, je peux parler à Monsieur Karim ?","Je suis téléphone.","Je mange allô."]],
+["Un moment, s'il vous plaît.","تسنى شوية",["D'accord, merci.","Je pars hier.","C'est fermé."]],
+["Il n'est pas là. Vous laissez un message ?","ماكاينش، تخلي رسالة؟",["Oui, dites-lui que Houcine a appelé.","Non, je suis message.","Je veux un pain."]]]}
+];
+let mi=0,step=0;
+document.getElementById('missionList').innerHTML=missions.map((m,i)=>`<div class="card"><span style="font-size:34px">${m.icon}</span> <b style="font-size:24px">${m.title}</b> ${localStorage['done_'+m.id]?'✅':''}<br><button onclick="startMission(${i})">▶ بدا</button></div>`).join('');
+function startMission(i){mi=i;step=0;renderStep()}
+function renderStep(){
+ let m=missions[mi],s=m.steps[step],box=document.getElementById('missionBox');
+ if(!s){box.innerHTML=`<div class="card"><h2>🎉 Bravo ! Mission سالات</h2><button onclick="show('home')">🏠 Accueil</button></div>`;localStorage['done_'+m.id]=1;addXP(30);return}
+ box.innerHTML=`<div class="card"><div class="bar"><i style="width:${step/m.steps.length*100}%"></i></div>
+ <div class="chat"><div class="big">${s[0]}</div><div class="darija">${s[1]}</div>
+ <button onclick="speak('${s[0].replace(/'/g,"\\'")}')">🔊 سمع</button></div>
+ <p>ختار الجواب الصحيح، ولا هضرو بالميكرو:</p>
+ ${s[2].map((a,j)=>`<button class="${j==0?'blue':'ghost'}" style="display:block;width:100%;text-align:left" onclick="answer(${j})">${a}</button>`).join('')}
+ <button onclick="listen('${s[2][0].replace(/'/g,"\\'")}','mFeed',()=>{step++;renderStep()})">🎙️ جاوب بصوتك</button>
+ <p id="mFeed"></p></div>`;speak(s[0]);
+}
+function answer(j){let f=document.getElementById('mFeed');if(j==0){f.textContent='✅ صحيح!';addXP(10);setTimeout(()=>{step++;renderStep()},700)}else f.textContent='❌ ماشي هادي، عاود فكر'}
+
+/* SHADOWING */
+const chains=[
+{title:'☀️ الصباح',steps:[["Je me lève.","كنفيق"],["Je me lève tôt.","كنفيق بكري"],["Je me lève tôt tous les matins.","كنفيق بكري كل صباح"],["Je me lève tôt tous les matins pour travailler.","كنفيق بكري كل صباح باش نخدم"]]},
+{title:'💼 الخدمة',steps:[["Je cherche un stage.","كنقلب على stage"],["Je cherche un stage intéressant.","كنقلب على stage مزيان"],["Je cherche un stage pour apprendre.","كنقلب على stage باش نتعلم"],["Je cherche un stage pour apprendre et progresser vite.","باش نتعلم ونتقدم بسرعة"]]},
+{title:'✈️ السفر',steps:[["Je veux voyager.","بغيت نسافر"],["Je veux voyager en France.","بغيت نسافر لفرنسا"],["Je veux voyager en France un jour.","شي نهار"],["Un jour, je veux voyager en France et parler français.","نهضر بالفرنسية تما"]]},
+{title:'📚 التعلم',steps:[["J'apprends le français.","كنتعلم الفرنسية"],["J'apprends le français chaque jour.","كل نهار"],["J'apprends le français chaque jour sans peur.","بلا خوف"],["J'apprends le français chaque jour et je parle de mieux en mieux.","كنهضر حسن فحسن"]]}
+];
+let ci=0,si=0;
+document.getElementById('chainSel').innerHTML=chains.map((c,i)=>`<option value="${i}">${c.title}</option>`).join('');
+function loadChain(){ci=+document.getElementById('chainSel').value;si=0;renderShadow()}
+function renderShadow(){let s=chains[ci].steps[si];document.getElementById('sText').textContent=s[0];document.getElementById('sDarija').textContent=s[1];document.getElementById('sbar').style.width=(si/chains[ci].steps.length*100)+'%'}
+function nextShadow(){addXP(5);si++;if(si>=chains[ci].steps.length){si=0;alert('🎉 ساليتي هاد السلسلة! +XP')}renderShadow()}
+
+/* REEL */
+const reel=[["Je ne sais pas","Je sais pas","ما عرفتش"],["Nous allons partir","On part","غادي نمشيو"],["Qu'est-ce que tu fais ?","Tu fais quoi ?","شنو كدير؟"],["Comme ci, comme ça","Bof","شوية شوية"],["Je suis fatigué","Je suis crevé","عييت بزاف"],["C'est très bien","C'est top","زوين بزاف"],["Je vais manger","Je vais bouffer","غادي ناكل"],["D'accord","Ok, ça marche","واخا، صافي"],["Il y a beaucoup de monde","Y'a du monde","كاين بزاف دالناس"],["Je ne comprends pas","Je comprends pas","ما فهمتش"]];
+document.getElementById('reelList').innerHTML=reel.map(r=>`<div class="card"><p>❌ École: ${r[0]}</p><p class="big">✅ Réel: ${r[1]}</p><p class="darija">${r[2]}</p><button onclick="speak('${r[1].replace(/'/g,"\\'")}')">🔊 سمع الحقيقية</button></div>`).join('');
+
+/* PHRASES */
+const phrases=[["Bonjour, comment allez-vous ?","السلام، لاباس؟"],["Je voudrais un café, s'il vous plaît.","بغيت قهوة عافاك"],["Combien ça coûte ?","بشحال هادا؟"],["Où sont les toilettes ?","فين الطواليط؟"],["Je cherche un travail.","كنقلب على خدمة"],["Je suis étudiant.","أنا طالب"],["Pouvez-vous répéter, s'il vous plaît ?","عاود عافاك؟"],["Parlez lentement, s'il vous plaît.","هضر بشوية عافاك"],["Je ne comprends pas.","ما فهمتش"],["Merci beaucoup pour votre aide.","شكرا بزاف على المساعدة"],["Je vais arriver dans cinq minutes.","غادي نوصل فخمسة دقايق"],["C'est une bonne idée.","هادي فكرة مزيانة"],["Je suis d'accord avec vous.","متافق معاك"],["Qu'est-ce que vous en pensez ?","شنو بان ليك؟"],["Je voudrais prendre rendez-vous.","بغيت ناخد موعد"],["À quelle heure on commence ?","معاياش غادي نبداو؟"],["Je suis en retard, désolé.","تعطلت، سمح ليا"],["Bonne chance !","حظ سعيد"],["Félicitations !","مبروك"],["À bientôt !","نشوفك قريب"]];
+let favs=JSON.parse(localStorage.favs||'[]');
+function renderPhrases(){let q=norm(document.getElementById('q').value);
+ document.getElementById('phraseList').innerHTML=phrases.filter(p=>norm(p[0]+p[1]).includes(q)).map(p=>{
+ let i=phrases.indexOf(p);return `<div class="phrase"><div><b>${p[0]}</b><small>${p[1]}</small></div><div><button onclick="speak('${p[0].replace(/'/g,"\\'")}')">🔊</button><button class="ghost" onclick="fav(${i})">${favs.includes(i)?'⭐':'☆'}</button></div></div>`}).join('')}
+function fav(i){favs=favs.includes(i)?favs.filter(x=>x!=i):[...favs,i];localStorage.favs=JSON.stringify(favs);renderPhrases()}
+
+/* JOURNAL */
+let tInt;function startTimer(){let t=60;clearInterval(tInt);tInt=setInterval(()=>{document.getElementById('timer').textContent=--t;if(t<=0)clearInterval(tInt)},1000)}
+function saveJournal(){let v=document.getElementById('journalText').value.trim();if(!v)return alert('كتب ولا هضر أولا');
+ let a=JSON.parse(localStorage.journal||'[]');a.unshift(v);localStorage.journal=JSON.stringify(a);addXP(20);renderJournal()}
+function renderJournal(){let a=JSON.parse(localStorage.journal||'[]');document.getElementById('saved').innerHTML=a.map(x=>`<div class="chat me">${x}</div>`).join('')}
+
+renderXP();renderShadow();renderPhrases();renderJournal();
+</script></body></html>
